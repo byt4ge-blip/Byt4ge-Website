@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Job Openings - Byt4ge</title>
+    <meta name="description" content="Explore all career opportunities at Byt4ge categorized by experience level.">
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Supabase SDK and Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="assets/logo.png">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="careers.html" class="nav-logo" style="text-decoration: none;">
+                <div class="back-btn" aria-label="Go Back">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </div>
+                <img src="assets/logo.png" alt="Byt4ge Logo" class="logo-img" id="logo">
+                <span class="logo-text">All Openings</span>
+            </a>
+            <div class="nav-links">
+                <a href="careers.html#home" class="nav-link">Home</a>
+                <a href="careers.html#paths" class="nav-link">Paths</a>
+                <a href="careers.html#jobs" class="nav-link">Jobs</a>
+                <a href="careers.html#internship" class="nav-link">Internships</a>
+                <a href="careers.html#process" class="nav-link">Hiring Process</a>
+                <a href="careers.html#culture" class="nav-link">Culture</a>
+            </div>
+            <div class="nav-actions" id="navActions">
+                <button class="btn btn-outline" onclick="location.href='login.html'"
+                    style="padding: 0.5rem 1.25rem;">Login</button>
+                <button class="btn btn-primary" onclick="location.href='signup.html'"
+                    style="padding: 0.5rem 1.25rem;">Signup</button>
+            </div>
+            <div class="nav-actions" id="navDashboard" style="display: none;">
+                <a href="dashboard.html" id="dashboardLink" class="nav-link"
+                    style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span id="dashboardText">Dashboard</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="hero-mini"
+        style="padding-top: 120px; padding-bottom: 60px; text-align: center; background: var(--color-gray-50);">
+        <div class="container">
+            <h1 class="section-title">Explore All <span class="gradient-text">Opportunities</span></h1>
+            <p class="section-description" style="max-width: 600px; margin: 0 auto;">
+                Find the role that matches your skills and ambitions. We're building the future of IT services and
+                career growth.
+            </p>
+        </div>
+    </section>
+
+    <!-- Entry-Level Section -->
+    <section class="services" id="entry-level">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Graduates & Junior Talent</span>
+                <h2 class="section-title">Entry-Level <span class="gradient-text">Roles</span></h2>
+            </div>
+            <div class="services-grid" id="grid-entry-level">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Experienced Section -->
+    <section class="services" id="experienced" style="background-color: var(--color-white);">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Mid to Senior Level</span>
+                <h2 class="section-title">Experienced <span class="gradient-text">Professionals</span></h2>
+            </div>
+            <div class="services-grid" id="grid-experienced">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Leadership Section -->
+    <section class="services" id="leadership">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Strategy & Vision</span>
+                <h2 class="section-title">Leadership <span class="gradient-text">Opportunities</span></h2>
+            </div>
+            <div class="services-grid" id="grid-leadership">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 Byt4ge. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mock Data Layer -->
+    <!-- Supabase Integration -->
+    <script src="script.js"></script>
+    <script>
+        // Dynamic Jobs Rendering from Supabase
+        async function renderAllJobs() {
+            const categories = ['entry-level', 'experienced', 'leadership'];
+
+            const { data: jobs, error } = await supabase
+                .from('jobs')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Error loading jobs from Supabase:', error);
+                return;
+            }
+
+            categories.forEach(cat => {
+                const grid = document.getElementById(`grid-${cat}`);
+                if (!grid) return;
+
+                const catJobs = (jobs || []).filter(j => j.category === cat);
+
+                if (catJobs.length === 0) {
+                    grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 2rem; color: #666;">No openings in this category right now. Check back later!</p>';
+                    return;
+                }
+
+                grid.innerHTML = catJobs.map(j => {
+                    const typeColor = j.type === 'Full-time' ? '#059669' : j.type === 'Part-time' ? '#ea580c' : '#7c3aed';
+                    return `
+                    <div class="service-card" style="display: flex; flex-direction: column; position: relative; overflow: hidden;">
+                        <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #4f46e5, #7c3aed, #db2777); border-radius: 1rem 1rem 0 0;"></div>
+                        ${j.type ? `<div style="margin-bottom: 0.75rem;"><span style="display: inline-block; padding: 0.2rem 0.65rem; background: #f9fafb; color: ${typeColor}; border-radius: 2rem; font-size: 0.75rem; font-weight: 500; border: 1px solid #e5e7eb;">⏱ ${j.type}</span></div>` : ''}
+                        <h3 style="margin: 0 0 0.75rem 0; font-size: 1.15rem; color: var(--text-main);">${j.title}</h3>
+                        <p style="margin: 0 0 1rem 0; color: var(--text-light); font-size: 0.9rem; line-height: 1.6; flex-grow: 1;">${j.description}</p>
+                        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--color-gray-500); margin-bottom: 1.25rem; padding-top: 1rem; border-top: 1px solid #f3f4f6;">
+                            <span style="display: flex; align-items: center; gap: 0.3rem;">📍 ${j.location}</span>
+                            ${j.salary ? `<span style="display: flex; align-items: center; gap: 0.3rem;">💰 ${j.salary}</span>` : ''}
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%; margin-top: auto;"
+                            onclick="applyForJob('${j.id}', '${j.title}')">Apply Now →</button>
+                    </div>`;
+                }).join('');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAllJobs();
+        });
+    </script>
+</body>
+
+</html>

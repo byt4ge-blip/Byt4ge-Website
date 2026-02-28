@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Byt4ge - IT Solutions & Career Development Platform</title>
+    <meta name="description"
+        content="Byt4ge combines professional IT services with personalized career development and project-based opportunities. Let's collaborate to shape the future together.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="recruiter-dashboard.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="assets/logo.png">
+
+    <!-- Supabase SDK and Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo-container" style="display: flex; align-items: center; gap: 0.5rem;">
+                <a href="index.html" class="back-btn" aria-label="Go Back"
+                    style="color: inherit; text-decoration: none; display: flex; align-items: center;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </a>
+                <a href="careers.html" class="nav-logo"
+                    style="text-decoration: none; display: flex; align-items: center; gap: 0.5rem;">
+                    <img src="assets/logo.png" alt="Byt4ge Logo" class="logo-img" id="logo">
+                    <span class="logo-text">Byt4ge Careers</span>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#internship" class="nav-link">Internships</a>
+                <a href="#paths" class="nav-link">Paths</a>
+                <a href="#process" class="nav-link">Hiring Process</a>
+                <a href="#jobs" class="nav-link">Jobs</a>
+                <a href="#culture" class="nav-link">Culture</a>
+            </div>
+            <div class="nav-actions" id="navActions">
+                <button class="btn btn-outline" onclick="location.href='login.html'"
+                    style="padding: 0.5rem 1.25rem;">Login</button>
+                <button class="btn btn-primary" onclick="location.href='signup.html'"
+                    style="padding: 0.5rem 1.25rem;">Signup</button>
+            </div>
+            <div class="nav-actions" id="navDashboard" style="display: none;">
+                <a href="dashboard.html" id="dashboardLink" class="nav-link"
+                    style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span id="dashboardText">Dashboard</span>
+                </a>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-background">
+            <div class="gradient-orb orb-1"></div>
+            <div class="gradient-orb orb-2"></div>
+            <div class="gradient-orb orb-3"></div>
+            <div class="grid-pattern"></div>
+        </div>
+        <div class="container hero-container">
+            <div class="hero-content">
+
+                <h1 class="hero-title">
+                    Let's Collaborate to <br>
+                    <span class="gradient-text">Shape the Future</span> Together
+                </h1>
+                <p class="hero-description">
+                    Byt4ge connects world-class talent with meaningful opportunities through personalized career
+                    development and direct project collaboration. We combine expert IT services with a human-centric
+                    approach to growth.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">10K+</div>
+                        <div class="stat-label">Professionals Connected</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Projects Delivered</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">98%</div>
+                        <div class="stat-label">Collaboration Quality</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-card card-1">
+                    <div class="card-icon">🤝</div>
+                    <div class="card-content">
+                        <div class="card-title">Collaboration</div>
+                        <div class="card-value">100% Focused</div>
+                    </div>
+                </div>
+                <div class="floating-card card-2">
+                    <div class="card-icon">🚀</div>
+                    <div class="card-content">
+                        <div class="card-title">Growth Rate</div>
+                        <div class="card-value">Fast Track</div>
+                    </div>
+                </div>
+                <div class="floating-card card-3">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-content">
+                        <div class="card-title">Direct Connection</div>
+                        <div class="card-value">Instant</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Career Paths Section -->
+    <section class="career-paths" id="paths">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Wherever you are in your career</span>
+                <h2 class="section-title">Explore Your <span class="gradient-text">Future Path</span></h2>
+                <p class="section-description">
+                    Find the perfect starting point or next step in your journey with Byt4ge.
+                </p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon">⚡</div>
+                        <h3>Early Career Professionals</h3>
+                    </div>
+                    <p>Bring your passion to work with the latest technology to solve some of the world's biggest
+                        challenges.</p>
+                    <a href="all-jobs.html#entry-level" class="btn btn-outline"
+                        style="margin-top: 1rem; width: 100%;">View Entry-Level
+                        Roles</a>
+                </div>
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon">💼</div>
+                        <h3>Experienced Professionals</h3>
+                    </div>
+                    <p>Join our global innovators to help transform industries and change the world for the better.</p>
+                    <a href="all-jobs.html#experienced" class="btn btn-outline"
+                        style="margin-top: 1rem; width: 100%;">Search Experienced
+                        Roles</a>
+                </div>
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon">👑</div>
+                        <h3>Executive Leaders</h3>
+                    </div>
+                    <p>Use your ingenuity and expertise to see endless possibilities and embrace challenges—and change.
+                    </p>
+                    <a href="all-jobs.html#leadership" class="btn btn-outline"
+                        style="margin-top: 1rem; width: 100%;">Leadership
+                        Opportunities</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Job Opportunities Section -->
+    <section class="services" id="jobs">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Career Growth</span>
+                <h2 class="section-title">Exciting <span class="gradient-text">Job Openings</span></h2>
+                <p class="section-description">
+                    Join our team of world-class engineers and innovators. We're looking for talent globally.
+                </p>
+            </div>
+            <div class="services-grid" id="dynamicRecentJobs">
+                <!-- Populated by JS -->
+            </div>
+            <div style="text-align: center; margin-top: 3rem;">
+                <button class="btn btn-outline btn-large" onclick="location.href='all-jobs.html'">View All
+                    Openings</button>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+    <!-- Internship Section -->
+    <section class="services" id="internship" style="background-color: var(--color-gray-50);">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Career Launchpad</span>
+                <h2 class="section-title">Industry-Ready <span class="gradient-text">Internships</span></h2>
+                <p class="section-description">
+                    Kickstart your career with our hands-on internship programs designed for students and graduates
+                </p>
+            </div>
+            <div class="services-grid">
+                <!-- AI & ML -->
+                <div class="service-card reveal">
+                    <div class="service-header">
+                        <div class="service-icon" style="font-size: 2rem;">🤖</div>
+                        <h3>AI & Machine Learning</h3>
+                    </div>
+                    <p>Dive into neural networks, deep learning, and intelligent systems development.</p>
+                    <div
+                        style="margin-top: auto; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span
+                            style="display: inline-block; padding: 0.25rem 0.75rem; background: #e0e7ff; color: #4f46e5; border-radius: 2rem; font-size: 0.8rem; font-weight: 500;">3–6
+                            Months</span>
+                        <button class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.85rem;"
+                            onclick="openInternshipModal('AI & Machine Learning')">Apply</button>
+                    </div>
+                </div>
+                <!-- IoT -->
+                <div class="service-card reveal">
+                    <div class="service-header">
+                        <div class="service-icon" style="font-size: 2rem;">📡</div>
+                        <h3>Internet of Things (IoT)</h3>
+                    </div>
+                    <p>Build connected solutions using sensors, embedded systems, and cloud integration.</p>
+                    <div
+                        style="margin-top: auto; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span
+                            style="display: inline-block; padding: 0.25rem 0.75rem; background: #e0e7ff; color: #4f46e5; border-radius: 2rem; font-size: 0.8rem; font-weight: 500;">3–6
+                            Months</span>
+                        <button class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.85rem;"
+                            onclick="openInternshipModal('Internet of Things')">Apply</button>
+                    </div>
+                </div>
+                <!-- Data Science -->
+                <div class="service-card reveal">
+                    <div class="service-header">
+                        <div class="service-icon" style="font-size: 2rem;">📊</div>
+                        <h3>Data Science & Analytics</h3>
+                    </div>
+                    <p>Master data visualization, statistical modeling, and predictive analytics.</p>
+                    <div
+                        style="margin-top: auto; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span
+                            style="display: inline-block; padding: 0.25rem 0.75rem; background: #e0e7ff; color: #4f46e5; border-radius: 2rem; font-size: 0.8rem; font-weight: 500;">3–6
+                            Months</span>
+                        <button class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.85rem;"
+                            onclick="openInternshipModal('Data Science & Analytics')">Apply</button>
+                    </div>
+                </div>
+                <!-- Full Stack -->
+                <div class="service-card reveal">
+                    <div class="service-header">
+                        <div class="service-icon" style="font-size: 2rem;">💻</div>
+                        <h3>Full Stack Development</h3>
+                    </div>
+                    <p>Build comprehensive web applications from frontend UI to backend databases.</p>
+                    <div
+                        style="margin-top: auto; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span
+                            style="display: inline-block; padding: 0.25rem 0.75rem; background: #e0e7ff; color: #4f46e5; border-radius: 2rem; font-size: 0.8rem; font-weight: 500;">3–6
+                            Months</span>
+                        <button class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.85rem;"
+                            onclick="openInternshipModal('Full Stack Development')">Apply</button>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 3rem;">
+                <button class="btn btn-primary btn-large" onclick="openInternshipModal()">Apply for General
+                    Internship</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Internship Modal -->
+    <div id="internshipModal" class="modal"
+        style="display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.5); backdrop-filter: blur(5px);">
+        <div class="modal-content"
+            style="background-color:#fefefe; margin: 10% auto; padding: 2.5rem; border: 1px solid #888; width: 90%; max-width: 500px; border-radius: 1rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); position:relative; animation: slideIn 0.3s ease-out;">
+            <span class="close" onclick="closeInternshipModal()"
+                style="color:#aaa; float:right; font-size:28px; font-weight:bold; cursor:pointer; line-height: 1;">&times;</span>
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="margin:0 0 0.5rem 0; color:var(--text-main); font-size: 1.5rem;">Apply for Internship</h2>
+                <p style="color:var(--text-light); margin:0;">Upload your details and resume below</p>
+            </div>
+
+            <form id="internshipForm" onsubmit="handleInternshipApply(event)">
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="internshipName"
+                        style="display:block; margin-bottom:0.5rem; color:var(--text-main); font-weight:500;">Full
+                        Name</label>
+                    <input type="text" id="internshipName" placeholder="Enter your full name" required
+                        style="width:100%; padding:0.75rem; border:1px solid #d1d5db; border-radius:0.5rem; font-size:1rem; box-sizing:border-box;">
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="internshipEmail"
+                        style="display:block; margin-bottom:0.5rem; color:var(--text-main); font-weight:500;">Email
+                        Address</label>
+                    <input type="email" id="internshipEmail" placeholder="Enter your email" required
+                        style="width:100%; padding:0.75rem; border:1px solid #d1d5db; border-radius:0.5rem; font-size:1rem; box-sizing:border-box;">
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="internshipResume"
+                        style="display:block; margin-bottom:0.5rem; color:var(--text-main); font-weight:500;">Upload
+                        Resume (PDF only)</label>
+                    <input type="file" id="internshipResume" accept=".pdf" required
+                        style="width:100%; padding:0.75rem; border:1px solid #d1d5db; border-radius:0.5rem; font-size:1rem; box-sizing:border-box;">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large" style="width:100%;">Submit Application</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentInternshipDomain = '';
+
+        function openInternshipModal(programName = '') {
+            document.getElementById('internshipModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            currentInternshipDomain = programName;
+            if (programName) {
+                const titleEl = document.querySelector('#internshipModal h2');
+                if (titleEl) titleEl.innerText = `Apply for ${programName}`;
+            } else {
+                const titleEl = document.querySelector('#internshipModal h2');
+                if (titleEl) titleEl.innerText = 'Apply for Internship';
+            }
+        }
+        function closeInternshipModal() {
+            document.getElementById('internshipModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            currentInternshipDomain = '';
+        }
+        async function handleInternshipApply(e) {
+            e.preventDefault();
+            const name = document.getElementById('internshipName').value;
+            const email = document.getElementById('internshipEmail').value;
+            const resumeFile = document.getElementById('internshipResume').files[0];
+
+            if (resumeFile && !resumeFile.type.includes('pdf')) {
+                alert('Please upload your resume in PDF format only.');
+                return;
+            }
+
+            if (email && resumeFile) {
+                const { data: { session } } = await supabase.auth.getSession();
+                const userId = session ? session.user.id : null;
+
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerText;
+                submitBtn.innerText = 'Submitting...';
+                submitBtn.disabled = true;
+
+                // Read file as Base64
+                const readFile = (file) => {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = e => resolve(e.target.result);
+                        reader.onerror = e => reject(e);
+                        reader.readAsDataURL(file);
+                    });
+                };
+
+                try {
+                    const resumeBase64 = await readFile(resumeFile);
+
+                    const { error } = await supabase
+                        .from('internship_applicants')
+                        .insert([{
+                            user_id: userId,
+                            full_name: name,
+                            email: email,
+                            domain: currentInternshipDomain,
+                            resume_url: resumeBase64,
+                            status: 'pending'
+                        }]);
+
+                    if (error) {
+                        throw error;
+                    }
+
+                    alert('🎉 Application Submitted Successfully! \n\nOur team will review your resume and contact you.');
+                    closeInternshipModal();
+                    submitBtn.innerText = originalText;
+                    submitBtn.disabled = false;
+                    document.getElementById('internshipForm').reset();
+                } catch (error) {
+                    console.error("Error submitting application:", error);
+                    alert("Error reading resume file or submitting application. Please try again.");
+                    submitBtn.innerText = originalText;
+                    submitBtn.disabled = false;
+                }
+            }
+        }
+        window.onclick = function (event) {
+            const modal = document.getElementById('internshipModal');
+            if (event.target == modal) {
+                closeInternshipModal();
+            }
+        }
+    </script>
+
+    <!-- Hiring Journey Section -->
+    <section class="hiring-journey" id="process" style="background-color: var(--color-white);">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">How we hire</span>
+                <h2 class="section-title">Your Journey to <span class="gradient-text">Byt4ge</span></h2>
+                <p class="section-description">
+                    A transparent, human-centric process designed to understand your unique strengths and aspirations.
+                </p>
+            </div>
+            <div class="steps-container">
+                <div class="step-item">
+                    <div class="step-number">01</div>
+                    <div class="step-content">
+                        <h3>Application</h3>
+                        <p>Share your background and projects. We review every application personally.</p>
+                    </div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step-item">
+                    <div class="step-number">02</div>
+                    <div class="step-content">
+                        <h3>Conversation</h3>
+                        <p>A personal chat about your goals, experience, and how we can grow together.</p>
+                    </div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step-item">
+                    <div class="step-number">03</div>
+                    <div class="step-content">
+                        <h3>Collaboration</h3>
+                        <p>A project-based evaluation or technical discussion tailored to your skills.</p>
+                    </div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step-item">
+                    <div class="step-number">04</div>
+                    <div class="step-content">
+                        <h3>Offer</h3>
+                        <p>Welcome aboard! We'll map out your roadmap for growth and first steps.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Culture Section -->
+    <section class="culture" id="culture" style="background-color: var(--color-white);">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Life at Byt4ge</span>
+                <h2 class="section-title">A Culture of <span class="gradient-text">Innovation</span></h2>
+                <p class="section-description">
+                    We believe in empowering individuals, fostering collaboration, and creating an environment where
+                    everyone can thrive.
+                </p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card reveal">
+                    <div class="service-header" style="justify-content: center; margin-bottom: 1.5rem;">
+                        <div class="service-icon"
+                            style="font-size: 2.5rem; background: #e0e7ff; color: #4f46e5; width: 64px; height: 64px; border-radius: 1rem; display: flex; align-items: center; justify-content: center;">
+                            💡</div>
+                    </div>
+                    <h3 style="text-align: center; margin-bottom: 1rem;">Growth & Learning</h3>
+                    <p style="text-align: center;">Continuous professional development with dedicated learning paths and
+                        mentorship from industry veterans.</p>
+                </div>
+                <div class="service-card reveal">
+                    <div class="service-header" style="justify-content: center; margin-bottom: 1.5rem;">
+                        <div class="service-icon"
+                            style="font-size: 2.5rem; background: #fdf2f8; color: #db2777; width: 64px; height: 64px; border-radius: 1rem; display: flex; align-items: center; justify-content: center;">
+                            🌍</div>
+                    </div>
+                    <h3 style="text-align: center; margin-bottom: 1rem;">Global Impact</h3>
+                    <p style="text-align: center;">Work on international projects that challenge your engineering skills
+                        and contribute to global innovation.</p>
+                </div>
+                <div class="service-card reveal">
+                    <div class="service-header" style="justify-content: center; margin-bottom: 1.5rem;">
+                        <div class="service-icon"
+                            style="font-size: 2.5rem; background: #f5f3ff; color: #7c3aed; width: 64px; height: 64px; border-radius: 1rem; display: flex; align-items: center; justify-content: center;">
+                            🤝</div>
+                    </div>
+                    <h3 style="text-align: center; margin-bottom: 1rem;">Radical Inclusion</h3>
+                    <p style="text-align: center;">We celebrate diverse perspectives and foster an environment where
+                        everyone feels they belong and can thrive.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 Byt4ge. All rights reserved. | <a href="#terms"
+                        style="color: inherit; text-decoration: none;">Terms of Service</a> | <a href="#privacy"
+                        style="color: inherit; text-decoration: none;">Privacy Policy</a></p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- Mock Data Layer -->
+    <!-- Supabase Integration -->
+    <script src="script.js"></script>
+    <script>
+        // Dynamic Jobs & Internships Rendering from Supabase
+        async function renderHomeContent() {
+            const { data: allJobs, error } = await supabase
+                .from('jobs')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Error loading jobs from Supabase:', error);
+                return;
+            }
+
+            const jobs = (allJobs || []).filter(j => j.category !== 'internship').slice(0, 3);
+            const internships = (allJobs || []).filter(j => j.category === 'internship');
+
+            // Render Recent Jobs
+            const jobsContainer = document.getElementById('dynamicRecentJobs');
+            if (jobsContainer) {
+                if (!jobs || jobs.length === 0) {
+                    jobsContainer.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #666; padding: 2rem;">Check back soon for new opportunities!</p>';
+                } else {
+                    jobsContainer.innerHTML = jobs.map(j => {
+                        const categoryColors = {
+                            'entry-level': { bg: '#ecfdf5', text: '#059669', label: '🎓 Entry Level' },
+                            'experienced': { bg: '#e0e7ff', text: '#4f46e5', label: '⚡ Experienced' },
+                            'leadership': { bg: '#fdf2f8', text: '#db2777', label: '👑 Leadership' }
+                        };
+                        const cat = categoryColors[j.category] || { bg: '#f3f4f6', text: '#6b7280', label: '💼 General' };
+                        const typeColor = j.type === 'Full-time' ? '#059669' : j.type === 'Part-time' ? '#ea580c' : '#7c3aed';
+                        return `
+                        <div class="service-card reveal" style="display: flex; flex-direction: column; position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #4f46e5, #7c3aed, #db2777); border-radius: 1rem 1rem 0 0;"></div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                                <span style="display: inline-block; padding: 0.2rem 0.65rem; background: ${cat.bg}; color: ${cat.text}; border-radius: 2rem; font-size: 0.75rem; font-weight: 600;">${cat.label}</span>
+                                ${j.type ? `<span style="display: inline-block; padding: 0.2rem 0.65rem; background: #f9fafb; color: ${typeColor}; border-radius: 2rem; font-size: 0.75rem; font-weight: 500; border: 1px solid #e5e7eb;">⏱ ${j.type}</span>` : ''}
+                            </div>
+                            <h3 style="margin: 0 0 0.75rem 0; font-size: 1.15rem; color: var(--text-main);">${j.title}</h3>
+                            <p style="margin: 0 0 1rem 0; color: var(--text-light); font-size: 0.9rem; line-height: 1.6; flex-grow: 1;">${j.description.substring(0, 120)}${j.description.length > 120 ? '...' : ''}</p>
+                            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--color-gray-500); margin-bottom: 1.25rem; padding-top: 1rem; border-top: 1px solid #f3f4f6;">
+                                <span style="display: flex; align-items: center; gap: 0.3rem;">📍 ${j.location}</span>
+                                ${j.salary ? `<span style="display: flex; align-items: center; gap: 0.3rem;">💰 ${j.salary}</span>` : ''}
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%; margin-top: auto;" onclick="applyForJob('${j.id}', '${j.title}')">Apply Now →</button>
+                        </div>`;
+                    }).join('');
+                }
+            }
+
+            // Trigger reveal animation if observer exists
+            if (window.revealObserver) {
+                const reveals = document.querySelectorAll('.reveal');
+                reveals.forEach(el => window.revealObserver.observe(el));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderHomeContent();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder - Byt4ge</title>
+    <link rel="icon" type="image/x-icon" href="assets/logo.png">
+    <meta name="description" content="Build a professional resume from scratch with our AI-powered builder">
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Supabase SDK and Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .builder-container {
+            min-height: 100vh;
+            padding: 6rem 0 3rem;
+            background: var(--color-gray-50);
+        }
+
+        .builder-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .builder-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .builder-content {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 1.5rem;
+            padding: 3rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--color-gray-200);
+            z-index: 0;
+        }
+
+        .step {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--color-gray-200);
+            color: var(--color-gray-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            font-weight: 600;
+        }
+
+        .step.active .step-circle {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .step.completed .step-circle {
+            background: var(--color-success);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.875rem;
+            color: var(--color-gray-600);
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--color-gray-900);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--color-gray-200);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 900px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 70vh;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            text-align: right;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .close-modal {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close-modal:hover {
+            color: #000;
+        }
+
+        /* Preview Resume Styles Override for Modal */
+        .preview-container {
+            font-family: 'Arial', sans-serif;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Preview Modal -->
+    <div id="previewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Resume Preview</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="resumePreviewContent" class="preview-container">
+                    <!-- Resume content will be injected here -->
+                </div>
+                <!-- Account Creation Section in Modal -->
+                <div class="account-creation-section"
+                    style="padding: 20px; background: #eef2ff; border-top: 1px solid #e0e7ff; margin-top: 0;">
+                    <h3 style="color: var(--color-primary); margin-top: 0; margin-bottom: 10px; font-size: 1.1rem;">
+                        Create Account to Save Dashboard</h3>
+                    <p style="margin-bottom: 10px; font-size: 0.9rem; color: #666;">Set a password to create your
+                        candidate account and access your personalized dashboard.</p>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="password" id="modalPassword" placeholder="Create Password (min. 6 chars)"
+                            style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="editResumeBtn">Edit</button>
+                <button class="btn btn-primary" id="saveSyncBtn">Save & Continue to Dashboard</button>
+            </div>
+        </div>
+    </div>
+    <div class="builder-container">
+        <div class="container">
+            <a href="careers.html" class="back-link">← Back to Home</a>
+
+            <div class="builder-header">
+                <h1>Resume Builder</h1>
+                <p>Create a professional resume in minutes</p>
+            </div>
+
+            <div class="builder-content">
+                <div class="step-indicator">
+                    <div class="step active" data-step="1">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Personal</div>
+                    </div>
+                    <div class="step" data-step="2">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Education</div>
+                    </div>
+                    <div class="step" data-step="3">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Experience</div>
+                    </div>
+                    <div class="step" data-step="4">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Skills</div>
+                    </div>
+                    <div class="step" data-step="5">
+                        <div class="step-circle">5</div>
+                        <div class="step-label">More</div>
+                    </div>
+                </div>
+
+                <form id="resumeForm">
+                    <!-- Step 1: Personal Information -->
+                    <div class="form-section active" data-section="1">
+                        <h2 class="section-title">Personal Information</h2>
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" name="fullName" required placeholder="John Doe">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email *</label>
+                                <input type="email" name="email" required placeholder="john@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone *</label>
+                                <input type="tel" name="phone" required placeholder="+1 234 567 8900">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" name="location" placeholder="City, Country">
+                        </div>
+                        <div class="form-group">
+                            <label>Professional Summary</label>
+                            <textarea name="summary" rows="4"
+                                placeholder="Brief overview of your professional background..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Education -->
+                    <div class="form-section" data-section="2">
+                        <h2 class="section-title">Education *</h2>
+                        <div class="form-group">
+                            <label>Degree *</label>
+                            <input type="text" name="degree" required
+                                placeholder="Bachelor of Science in Computer Science">
+                        </div>
+                        <div class="form-group">
+                            <label>Institution *</label>
+                            <input type="text" name="institution" required placeholder="University Name">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Start Year</label>
+                                <input type="number" name="startYear" placeholder="2018">
+                            </div>
+                            <div class="form-group">
+                                <label>End Year</label>
+                                <input type="number" name="endYear" placeholder="2022">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>GPA / Percentage</label>
+                            <input type="text" name="gpa" placeholder="3.8 / 85%">
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Experience -->
+                    <div class="form-section" data-section="3">
+                        <h2 class="section-title">Work Experience (Optional)</h2>
+                        <div class="form-group">
+                            <label>Job Title</label>
+                            <input type="text" name="jobTitle" placeholder="Software Engineer">
+                        </div>
+                        <div class="form-group">
+                            <label>Company</label>
+                            <input type="text" name="company" placeholder="Company Name">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Start Date</label>
+                                <input type="month" name="jobStart" placeholder="2022-01">
+                            </div>
+                            <div class="form-group">
+                                <label>End Date</label>
+                                <input type="text" name="jobEnd" placeholder="Present">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Responsibilities</label>
+                            <textarea name="responsibilities" rows="4"
+                                placeholder="Describe your key responsibilities and achievements..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Skills -->
+                    <div class="form-section" data-section="4">
+                        <h2 class="section-title">Skills & Certifications</h2>
+                        <div class="form-group">
+                            <label>Technical Skills *</label>
+                            <input type="text" name="techSkills"
+                                placeholder="Python, JavaScript, React, Node.js (comma separated)">
+                        </div>
+                        <div class="form-group">
+                            <label>Soft Skills</label>
+                            <input type="text" name="softSkills"
+                                placeholder="Leadership, Communication, Problem Solving">
+                        </div>
+                        <div class="form-group">
+                            <label>Certifications</label>
+                            <textarea name="certifications" rows="3"
+                                placeholder="List your certifications..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Languages</label>
+                            <input type="text" name="languages" placeholder="English (Fluent), Spanish (Intermediate)">
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Additional Details -->
+                    <div class="form-section" data-section="5">
+                        <h2 class="section-title">Additional Achievements</h2>
+                        <div class="form-group">
+                            <label>Projects</label>
+                            <textarea name="projects" rows="4" placeholder="Title: Description..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Hackathons & Competitions</label>
+                            <textarea name="hackathons" rows="3" placeholder="List your hackathon wins..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Publications</label>
+                            <textarea name="publications" rows="3" placeholder="List your publications..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Awards & Achievements</label>
+                            <textarea name="awards" rows="3" placeholder="List your awards..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Declaration</label>
+                            <textarea name="declaration" rows="2" readonly
+                                style="background: #f3f4f6; color: #555; cursor: not-allowed;">This is to certify that the information provided in this resume is true and accurate to the best of my knowledge.</textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="prevBtn"
+                            style="display: none;">Previous</button>
+                        <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+                        <button type="submit" class="btn btn-primary" id="submitBtn" style="display: none;">Generate
+                            Resume</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase Integration -->
+    <script src="script.js"></script>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const form = document.getElementById('resumeForm');
+
+        function updateStep() {
+            // Update sections
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${currentStep}"]`).classList.add('active');
+
+            // Update step indicators
+            document.querySelectorAll('.step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index + 1 < currentStep) {
+                    step.classList.add('completed');
+                } else if (index + 1 === currentStep) {
+                    step.classList.add('active');
+                }
+            });
+
+            // Update buttons
+            prevBtn.style.display = currentStep === 1 ? 'none' : 'block';
+            nextBtn.style.display = currentStep === totalSteps ? 'none' : 'block';
+            submitBtn.style.display = currentStep === totalSteps ? 'block' : 'none';
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateStep();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStep();
+            }
+        });
+
+        // Modal Elements
+        const modal = document.getElementById('previewModal');
+        const closeModal = document.querySelector('.close-modal');
+        const editBtn = document.getElementById('editResumeBtn');
+        const saveSyncBtn = document.getElementById('saveSyncBtn');
+        const previewContent = document.getElementById('resumePreviewContent');
+
+        function toggleModal(show) {
+            modal.style.display = show ? 'block' : 'none';
+        }
+
+        closeModal.onclick = () => toggleModal(false);
+        editBtn.onclick = () => toggleModal(false);
+        window.onclick = (event) => {
+            if (event.target == modal) toggleModal(false);
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Collect form data
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            // Generate Preview HTML (Simplified for Modal)
+            const html = `
+                <div style="text-align:center; border-bottom: 2px solid #4F46E5; padding-bottom: 20px; margin-bottom: 20px;">
+                    <h1 style="color:#4F46E5; margin:0;">${data.fullName || 'Your Name'}</h1>
+                    <p style="color:#666;">${data.email || 'email@example.com'} | ${data.phone || 'Phone'} | ${data.location || 'Location'}</p>
+                </div>
+                
+                <h3 style="color:#4F46E5; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Professional Summary</h3>
+                <p>${data.summary || ''}</p>
+                
+                <h3 style="color:#4F46E5; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Education</h3>
+                <p><strong>${data.degree}</strong> - ${data.institution}</p>
+                <p style="color:#666;">${data.startYear} - ${data.endYear} | GPA: ${data.gpa}</p>
+                
+                <h3 style="color:#4F46E5; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Experience</h3>
+                <p><strong>${data.jobTitle}</strong> at ${data.company}</p>
+                <p style="color:#666;">${data.jobStart} - ${data.jobEnd}</p>
+                <p>${data.responsibilities}</p>
+                
+                <h3 style="color:#4F46E5; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Skills</h3>
+                <p>${(data.techSkills || '').split(',').filter(s => s.trim() !== '').map(s => `<span class="skill-tag" style="background:#E0E7FF; color:#4F46E5; padding:5px 10px; border-radius:15px; margin-right:5px; margin-bottom:5px; display:inline-block;">${s.trim()}</span>`).join('')}</p>
+
+                ${data.projects ? `<h3 style="color:#4F46E5; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Projects</h3><p>${data.projects.replace(/\n/g, '<br>')}</p>` : ''}
+                
+                ${data.hackathons ? `<h3 style="color:#4F46E5; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Hackathons</h3><p>${data.hackathons.replace(/\n/g, '<br>')}</p>` : ''}
+
+                ${data.publications ? `<h3 style="color:#4F46E5; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Publications</h3><p>${data.publications.replace(/\n/g, '<br>')}</p>` : ''}
+
+                ${data.awards ? `<h3 style="color:#4F46E5; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Awards & Achievements</h3><p>${data.awards.replace(/\n/g, '<br>')}</p>` : ''}
+                
+                ${data.declaration ? `<h3 style="color:#4F46E5; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Declaration</h3><p>${data.declaration}</p>` : ''}
+            `;
+
+            previewContent.innerHTML = html;
+            toggleModal(true);
+
+            // Store data for sync
+            localStorage.setItem('pendingResumeData', JSON.stringify(data));
+        });
+
+        window.onload = async function () {
+            // Pre-fill if logged in
+            const { data: { session } } = await supabase.auth.getSession();
+
+            if (session) {
+                // Fetch from Supabase profiles
+                const { data: profile } = await supabase
+                    .from('profiles')
+                    .select('*')
+                    .eq('id', session.user.id)
+                    .single();
+
+                if (profile) {
+                    const f = document.getElementById('resumeForm');
+                    f.elements['fullName'].value = profile.full_name || '';
+                    f.elements['email'].value = profile.email || session.user.email;
+
+                    // Also check for latest application data for other fields
+                    const { data: apps } = await supabase
+                        .from('candidates')
+                        .select('*')
+                        .eq('user_id', session.user.id)
+                        .order('applied_at', { ascending: false })
+                        .limit(1);
+
+                    if (apps && apps.length > 0) {
+                        const latest = apps[0];
+                        f.elements['phone'].value = latest.phone || '';
+                        if (latest.job_title) {
+                            const parts = latest.job_title.split(' at ');
+                            f.elements['jobTitle'].value = parts[0] || '';
+                            f.elements['company'].value = parts[1] || '';
+                        }
+                        if (latest.skills) {
+                            f.elements['techSkills'].value = latest.skills.join(', ');
+                        }
+                        if (latest.summary) f.elements['summary'].value = latest.summary;
+                    }
+                }
+
+                // Hide account creation in modal since user is logged in
+                const accountSection = document.querySelector('.account-creation-section');
+                if (accountSection) {
+                    accountSection.style.display = 'none';
+                }
+            }
+
+            updateStep();
+        };
+
+        saveSyncBtn.addEventListener('click', async () => {
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            const { data: { session } } = await supabase.auth.getSession();
+            const isLoggedIn = !!session;
+
+            let password = '';
+            if (!isLoggedIn) {
+                // Get Password from Modal Input
+                password = document.getElementById('modalPassword').value.trim();
+                if (!password || password.length < 6) {
+                    alert("Please enter a secure password (minimum 6 characters) to create your account.");
+                    document.getElementById('modalPassword').focus();
+                    return;
+                }
+            }
+
+            const saveBtn = document.getElementById('saveSyncBtn');
+            const originalText = saveBtn.innerText;
+            saveBtn.innerText = 'Saving...';
+            saveBtn.disabled = true;
+
+            try {
+                let userId = session?.user?.id;
+
+                // 1. Handle Authentication if not logged in
+                if (!isLoggedIn) {
+                    const { data: authData, error: authError } = await supabase.auth.signUp({
+                        email: data.email,
+                        password: password,
+                        options: {
+                            data: { full_name: data.fullName }
+                        }
+                    });
+                    if (authError) throw authError;
+                    userId = authData.user.id;
+                }
+
+                // 2. Update Profile
+                const { error: profileError } = await supabase
+                    .from('profiles')
+                    .upsert({
+                        id: userId,
+                        full_name: data.fullName,
+                        email: data.email
+                    });
+
+                if (profileError) throw profileError;
+
+                // 3. Prepare Candidate Data
+                const jobId = localStorage.getItem('intendedJobId');
+
+                // Combine Education and Experience for the 'experience' field
+                let combinedExperience = `EDUCATION:\n${data.degree} at ${data.institution} (${data.startYear || 'N/A'} - ${data.endYear || 'N/A'})\nGPA: ${data.gpa || 'N/A'}\n\n`;
+                if (data.jobTitle) {
+                    combinedExperience += `WORK EXPERIENCE:\n${data.jobTitle} at ${data.company} (${data.jobStart || 'N/A'} - ${data.jobEnd || 'N/A'})\nResponsibilities: ${data.responsibilities || 'N/A'}`;
+                }
+
+                // Combine Summary, Projects, Awards, etc. for the 'summary' field
+                let combinedSummary = `${data.summary || ''}\n\n`;
+                if (data.projects) combinedSummary += `PROJECTS:\n${data.projects}\n\n`;
+                if (data.hackathons) combinedSummary += `HACKATHONS:\n${data.hackathons}\n\n`;
+                if (data.publications) combinedSummary += `PUBLICATIONS:\n${data.publications}\n\n`;
+                if (data.awards) combinedSummary += `AWARDS:\n${data.awards}\n\n`;
+                if (data.certifications) combinedSummary += `CERTIFICATIONS:\n${data.certifications}\n\n`;
+                if (data.languages) combinedSummary += `LANGUAGES: ${data.languages}`;
+
+                const candidateData = {
+                    user_id: userId,
+                    full_name: data.fullName,
+                    email: data.email,
+                    phone: data.phone,
+                    skills: [
+                        ...(data.techSkills || '').split(',').filter(s => s.trim() !== '').map(s => s.trim()),
+                        ...(data.softSkills || '').split(',').filter(s => s.trim() !== '').map(s => s.trim())
+                    ],
+                    experience: combinedExperience.trim(),
+                    summary: combinedSummary.trim(),
+                    status: jobId ? 'pending' : 'profile', // 'profile' status for non-application updates
+                    job_id: jobId || null,
+                    job_title: localStorage.getItem('intendedJobTitle') || (jobId ? 'General Application' : 'Professional Profile')
+                };
+
+                // 4. Save to Candidates table (Update profile or Insert application)
+                if (jobId) {
+                    // It's a specific job application - Always Insert
+                    const { error: dbError } = await supabase
+                        .from('candidates')
+                        .insert([candidateData]);
+                    if (dbError) throw dbError;
+
+                    // Clear intended job after successful application
+                    localStorage.removeItem('intendedJobId');
+                    localStorage.removeItem('intendedJobTitle');
+                } else {
+                    // It's just a profile update - Upsert the 'Master' profile entry (where job_id is null)
+                    const { data: existingProfile } = await supabase
+                        .from('candidates')
+                        .select('id')
+                        .eq('user_id', userId)
+                        .is('job_id', null)
+                        .limit(1);
+
+                    if (existingProfile && existingProfile.length > 0) {
+                        const { error: dbError } = await supabase
+                            .from('candidates')
+                            .update(candidateData)
+                            .eq('id', existingProfile[0].id);
+                        if (dbError) throw dbError;
+                    } else {
+                        const { error: dbError } = await supabase
+                            .from('candidates')
+                            .insert([candidateData]);
+                        if (dbError) throw dbError;
+                    }
+                }
+
+                alert(isLoggedIn ? '✅ Profile Updated Successfully!' : '✅ Account Created & Profile Saved!');
+                window.location.href = 'dashboard.html';
+
+            } catch (err) {
+                console.error('Error in save process:', err);
+                alert('❌ Error: ' + err.message);
+                saveBtn.innerText = originalText;
+                saveBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

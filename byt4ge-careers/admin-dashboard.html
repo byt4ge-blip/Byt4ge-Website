@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard - Byt4ge</title>
+    <link rel="icon" type="image/x-icon" href="assets/logo.png">
+
+    <!-- Supabase SDK and Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #ec4899;
+            --accent: #8b5cf6;
+            --background: #f9fafb;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--surface);
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+
+        /* Table */
+        .table-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            background: var(--surface);
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: #e0e7ff;
+            color: var(--primary);
+            border-radius: 999px;
+            font-size: 0.75rem;
+            margin-right: 0.25rem;
+        }
+
+        .score-badge {
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+        }
+
+        .score-high {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .score-med {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .score-low {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn-action {
+            padding: 0.5rem 1rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 0.375rem;
+            text-decoration: none;
+            font-size: 0.875rem;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="admin-dashboard.html" class="navbar-brand" style="text-decoration: none;">Byt4ge Recruiter</a>
+        <div>
+            <span style="margin-right: 1rem; font-weight: 500;">Admin Panel</span>
+
+
+            <button onclick="logout()"
+                style="padding: 0.5rem 1rem; border: 1px solid #d1d5db; background:white; cursor:pointer; border-radius: 0.375rem;">Logout</button>
+        </div>
+    </nav>
+
+
+    <!-- Tabs -->
+    <div style="max-width: 1200px; margin: 2rem auto 1.5rem; padding: 0 1rem; display: flex; gap: 1rem;">
+        <button onclick="switchTab('jobs')" id="tab-jobs"
+            style="padding: 0.75rem 1.5rem; border: none; background: white; font-weight: 700; color: var(--primary); border-radius: 0.5rem; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">Job
+            Applicants</button>
+        <button onclick="switchTab('interns')" id="tab-interns"
+            style="padding: 0.75rem 1.5rem; border: none; background: transparent; font-weight: 600; color: var(--text-light); border-radius: 0.5rem; cursor: pointer;">Internship
+            Applicants</button>
+        <button onclick="switchTab('manage')" id="tab-manage"
+            style="padding: 0.75rem 1.5rem; border: none; background: transparent; font-weight: 600; color: var(--text-light); border-radius: 0.5rem; cursor: pointer;">Manage
+            Jobs</button>
+        <button onclick="switchTab('messages')" id="tab-messages"
+            style="padding: 0.75rem 1.5rem; border: none; background: transparent; font-weight: 600; color: var(--text-light); border-radius: 0.5rem; cursor: pointer;">Messages</button>
+    </div>
+
+    <!-- Job Table -->
+    <div id="section-jobs" class="table-container">
+        <table id="candidatesTable">
+            <thead>
+                <tr>
+                    <th>Candidate Name</th>
+                    <th>Email</th>
+                    <th>Target Role</th>
+                    <th>Top Skills</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Rows populated by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Internship Table -->
+    <div id="section-interns" class="table-container" style="display: none;">
+        <table id="internsTable">
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Email</th>
+                    <th>Date Applied</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="internsBody">
+                <!-- Rows populated by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Manage Jobs Content -->
+    <div id="section-manage" class="table-container" style="display: none;">
+        <div
+            style="padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="font-size: 1.25rem;">Job Management</h2>
+            <button onclick="openJobModal()" class="btn-action">Add New Job</button>
+        </div>
+        <table id="manageJobsTable">
+            <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="manageJobsBody">
+                <!-- Rows populated by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Messages Table -->
+    <div id="section-messages" class="table-container" style="display: none;">
+        <table id="messagesTable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Source</th>
+                    <th>Snippet</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="messagesBody">
+                <!-- Rows populated by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Job Modal -->
+    <div id="jobModal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+        <div
+            style="background:white; padding:2rem; border-radius:1rem; width:100%; max-width:500px; box-shadow:var(--shadow-lg);">
+            <h2 id="modalTitle" style="margin-bottom:1.5rem;">Add New Job</h2>
+            <form id="jobForm" onsubmit="saveJob(event)" autocomplete="off">
+                <input type="hidden" id="jobId">
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Job Title</label>
+                    <input type="text" id="jobTitle" required autocomplete="off"
+                        style="width:100%; padding:0.75rem; border:1px solid var(--border); border-radius:0.5rem;">
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Category</label>
+                    <select id="jobCategory" required
+                        style="width:100%; padding:0.75rem; border:1px solid var(--border); border-radius:0.5rem;">
+                        <option value="entry-level">Entry-Level</option>
+                        <option value="experienced">Experienced</option>
+                        <option value="leadership">Leadership</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Location</label>
+                    <input type="text" id="jobLocation" required autocomplete="off"
+                        style="width:100%; padding:0.75rem; border:1px solid var(--border); border-radius:0.5rem;"
+                        placeholder="e.g. Remote / New York">
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Description</label>
+                    <textarea id="jobDescription" required autocomplete="off"
+                        style="width:100%; padding:0.75rem; border:1px solid var(--border); border-radius:0.5rem; height:100px;"></textarea>
+                </div>
+                <div style="display:flex; gap:1rem; justify-content:flex-end; margin-top:2rem;">
+                    <button type="button" onclick="closeJobModal()"
+                        style="padding:0.75rem 1.5rem; border:1px solid var(--border); border-radius:0.5rem; background:white; cursor:pointer;">Cancel</button>
+                    <button type="submit" class="btn-action" style="padding:0.75rem 1.5rem;">Save Job</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resume Modal -->
+    <div id="resumeModal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center;">
+        <div
+            style="background:white; padding:2rem; border-radius:1rem; width:100%; max-width:800px; max-height:90vh; overflow-y:auto; box-shadow:var(--shadow-lg); position:relative;">
+            <button onclick="closeResumeModal()"
+                style="position:absolute; top:1rem; right:1rem; background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text-light);">&times;</button>
+            <div id="resumeModalContent">
+                <!-- Populated by JS -->
+            </div>
+            <div style="text-align:right; margin-top:2rem;">
+                <button onclick="closeResumeModal()" class="btn-action" style="background:#6b7280;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mock Data Layer -->
+    <!-- Supabase Integration -->
+
+    <script>
+        // Check Auth with Supabase
+        async function checkAuth() {
+            // HIGH PRIORITY: Check for admin email bypass flag in session storage
+            const bypassFlag = sessionStorage.getItem('admin_login_bypass');
+            const bypassEmail = sessionStorage.getItem('admin_email_bypass');
+
+            if (bypassFlag === 'true') {
+                console.info('Admin Bypass Session Detected for:', bypassEmail);
+                loadDashboard();
+                return;
+            }
+
+            const { data: { session }, error } = await supabase.auth.getSession();
+
+            if (error || !session) {
+                console.warn('Access denied or no session. Redirecting to login.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // HIGH PRIORITY: Check for admin email bypass
+            const userEmail = session.user.email ? session.user.email.toLowerCase() : '';
+            const isAdminEmail = userEmail === 'byt4ge@gmail.com' || userEmail === 'by4ge@gmail.com';
+
+            if (isAdminEmail) {
+                console.info('Admin Bypass Verified for:', userEmail);
+                loadDashboard();
+                setupRealtime(); // Enable real-time for admin bypass
+                return;
+            }
+
+            // Check profile for other users
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('role')
+                .eq('id', session.user.id)
+                .single();
+
+            if (profile && profile.role === 'admin') {
+                console.info('Admin role verified for:', userEmail);
+                loadDashboard();
+                setupRealtime(); // Enable real-time for regular admin session too
+            } else {
+                console.warn('Access denied: User is not an admin.');
+                alert('Access Denied: Your account ("' + userEmail + '") is not registered as an administrator.');
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        function loadDashboard() {
+            loadCandidates();
+            loadInterns();
+            loadManageJobs();
+            loadMessages();
+        }
+
+        // --- REAL-TIME UPDATES ---
+        function setupRealtime() {
+            console.log('🔄 Setting up Real-time listeners...');
+
+            // Listen for NEW candidates
+            supabase.channel('candidates_changes')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'candidates' }, payload => {
+                    console.log('🆕 Candidate update detected!');
+                    loadCandidates();
+                })
+                .subscribe();
+
+            // Listen for NEW internship applications
+            supabase.channel('interns_changes')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'internship_applicants' }, payload => {
+                    console.log('🆕 Intern update detected!');
+                    loadInterns();
+                })
+                .subscribe();
+
+            // Listen for NEW messages
+            supabase.channel('messages_changes')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, payload => {
+                    console.log('🆕 Message update detected!');
+                    loadMessages();
+                })
+                .subscribe();
+        }
+
+        let currentResumeBlobUrl = null;
+
+        function dataURLtoBlob(dataurl) {
+            try {
+                var arr = dataurl.split(','),
+                    mime = arr[0].match(/:(.*?);/)[1],
+                    bstr = atob(arr[1]),
+                    n = bstr.length,
+                    u8arr = new Uint8Array(n);
+                while (n--) {
+                    u8arr[n] = bstr.charCodeAt(n);
+                }
+                return new Blob([u8arr], { type: mime });
+            } catch (e) {
+                console.error("Error converting DataURL to Blob:", e);
+                return null;
+            }
+        }
+
+        async function loadCandidates() {
+            const { data: candidates, error } = await supabase
+                .from('candidates')
+                .select('*')
+                .order('applied_at', { ascending: false });
+
+            if (error) {
+                console.error('Error loading candidates from Supabase:', error);
+                return;
+            }
+
+            const tbody = document.getElementById('tableBody');
+            if (!candidates || candidates.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem; color: #666;">No applications yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = candidates.map(c => {
+                let statusBadge = '<span class="tag" style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe;">Pending</span>';
+                const status = (c.status || 'pending').toLowerCase();
+                if (status === 'selected') statusBadge = '<span class="tag" style="background:#d1fae5; color:#047857; border:1px solid #a7f3d0;">Selected</span>';
+                if (status === 'rejected') statusBadge = '<span class="tag" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;">Rejected</span>';
+
+                return `
+                    <tr>
+                        <td style="font-weight: 600;">${c.full_name}</td>
+                        <td>${c.email}</td>
+                        <td style="color: var(--primary); font-weight: 500;">${c.job_title || 'N/A'}</td>
+                        <td>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                                ${(c.skills || []).slice(0, 3).map(s => `<span class="tag" style="background:transparent; border:1px solid #e5e7eb;">${s}</span>`).join('')}
+                                ${(c.skills || []).length > 3 ? '<span class="tag">...</span>' : ''}
+                            </div>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td style="display:flex; gap:0.5rem;">
+                            <button onclick="viewCandidateResume('${c.id}')" class="btn-action" style="background:var(--accent); padding:0.5rem 0.75rem; font-size:0.75rem;">View Profile</button>
+                            ${(status === 'pending') ? `
+                                <button onclick="updateCandidateStatus('${c.id}', 'selected')" class="btn-action" style="background:#059669; padding:0.5rem 0.75rem; font-size:0.75rem;">Select</button>
+                                <button onclick="updateCandidateStatus('${c.id}', 'rejected')" class="btn-action" style="background:#dc2626; padding:0.5rem 0.75rem; font-size:0.75rem;">Reject</button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+
+        async function updateCandidateStatus(id, status) {
+            const { error } = await supabase
+                .from('candidates')
+                .update({ status: status })
+                .eq('id', id);
+
+            if (error) {
+                alert('Error updating status: ' + error.message);
+                return;
+            }
+            loadCandidates();
+        }
+
+        async function logout() {
+            await supabase.auth.signOut();
+            window.location.href = 'careers.html'; // Redirect to Home landing page
+        }
+
+        async function viewCandidateResume(id) {
+            const { data: c, error } = await supabase
+                .from('candidates')
+                .select('*')
+                .eq('id', id)
+                .single();
+
+            if (error || !c) {
+                alert('Candidate not found.');
+                return;
+            }
+
+            const modal = document.getElementById('resumeModal');
+            const content = document.getElementById('resumeModalContent');
+
+            content.innerHTML = `
+                <div style="border-bottom: 2px solid var(--primary); padding-bottom: 1.5rem; margin-bottom: 2rem; text-align: center;">
+                    <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem; color:var(--text-main);">${c.full_name}</h1>
+                    <p style="font-size: 1.1rem; color: #666;">${c.email} | ${c.phone || 'Phone Not Provided'}</p>
+                </div>
+                
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="color: var(--primary); text-transform: uppercase; letter-spacing: 0.1em; font-size: 1rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem; margin-bottom: 1rem;">Experience</h3>
+                    <p style="font-size: 1.1rem; line-height: 1.6;">${c.experience || 'No experience details provided.'}</p>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="color: var(--primary); text-transform: uppercase; letter-spacing: 0.1em; font-size: 1rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem; margin-bottom: 1rem;">Skills</h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                        ${(c.skills || []).map(s => `<span style="background: var(--primary); color: white; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; font-size: 0.9rem;">${s}</span>`).join('')}
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="color: var(--primary); text-transform: uppercase; letter-spacing: 0.1em; font-size: 1rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem; margin-bottom: 1rem;">Summary</h3>
+                    <p style="font-size: 1.1rem; line-height: 1.6; font-style: italic;">${c.summary || 'No summary provided.'}</p>
+                </div>
+
+                ${c.resume_url ? `
+                <div style="margin-top: 2rem; padding: 1rem; background: #f8fafc; border-radius: 0.5rem; border: 1px solid #e2e8f0; text-align: center;">
+                    <p style="margin-bottom: 1rem; font-weight: 500;">Original Resume File Available</p>
+                    <button onclick="downloadResume('${c.resume_url}', '${(c.full_name || 'candidate').replace(/\s+/g, '_')}_Resume.pdf')" 
+                            class="btn-action" style="background:var(--primary); padding: 0.75rem 1.5rem;">
+                        View / Download Original PDF
+                    </button>
+                </div>
+                ` : `
+                <div style="margin-top: 2rem; padding: 1rem; background: #fff1f2; border-radius: 0.5rem; border: 1px solid #fecaca; text-align: center; color: #b91c1c;">
+                    No original PDF file found for this candidate.
+                </div>
+                `}
+            `;
+            modal.style.display = 'flex';
+        }
+
+        function closeResumeModal() {
+            document.getElementById('resumeModal').style.display = 'none';
+            if (currentResumeBlobUrl) {
+                URL.revokeObjectURL(currentResumeBlobUrl);
+                currentResumeBlobUrl = null;
+            }
+        }
+
+        function downloadResume(base64Data, filename) {
+            const link = document.createElement('a');
+            link.href = base64Data;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function viewInternResume(id) {
+            const { data: i, error } = await supabase
+                .from('internship_applicants')
+                .select('*')
+                .eq('id', id)
+                .single();
+
+            if (error || !i) {
+                alert('Internship applicant not found.');
+                return;
+            }
+
+            const modal = document.getElementById('resumeModal');
+            const content = document.getElementById('resumeModalContent');
+            const resumeData = i.resume_url;
+
+            if (currentResumeBlobUrl) {
+                URL.revokeObjectURL(currentResumeBlobUrl);
+                currentResumeBlobUrl = null;
+            }
+
+            let displayUrl = '';
+            if (resumeData) {
+                const blob = dataURLtoBlob(resumeData);
+                if (blob) {
+                    currentResumeBlobUrl = URL.createObjectURL(blob);
+                    displayUrl = currentResumeBlobUrl;
+                }
+            }
+
+            content.innerHTML = `
+                <div style="border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.5rem; text-align: center;">
+                    <h1 style="font-size: 2rem; margin-bottom: 0.25rem; color:var(--text-main);">${i.full_name || i.email.split('@')[0]}</h1>
+                    <p style="font-size: 1rem; color: #666;">${i.email} | Applied on: ${new Date(i.applied_at).toLocaleDateString()}</p>
+                </div>
+                
+                ${displayUrl ? `
+                <div style="height: 600px; width: 100%; border-radius: 0.5rem; overflow: hidden; border: 1px solid #e2e8f0; background: #f8fafc;">
+                    <object data="${displayUrl}" type="application/pdf" width="100%" height="100%">
+                        <div style="padding: 2rem; text-align: center;">
+                            <p>PDF preview not available in this browser.</p>
+                            <a href="${resumeData}" download="${(i.full_name || i.email.split('@')[0]).replace(/\s+/g, '_')}_Resume.pdf" class="btn-action" style="display: inline-block; margin-top: 1rem;">Download PDF to View</a>
+                        </div>
+                    </object>
+                </div>
+                <div style="margin-top: 1rem; text-align: right;">
+                    <button onclick="downloadResume('${resumeData}', '${(i.full_name || i.email.split('@')[0]).replace(/\s+/g, '_')}_Internship_Resume.pdf')" 
+                            class="btn-action" style="background:var(--primary); padding: 0.5rem 1rem;">
+                        Download PDF
+                    </button>
+                </div>
+                ` : `
+                <div style="padding: 2rem; background: #fff1f2; border-radius: 0.5rem; border: 1px solid #fecaca; text-align: center; color: #b91c1c;">
+                    No original PDF file found for this applicant.
+                </div>
+                `}
+            `;
+            modal.style.display = 'flex';
+        }
+
+        // --- Internship Logic ---
+        async function loadInterns() {
+            const { data: interns, error } = await supabase
+                .from('internship_applicants')
+                .select('*')
+                .order('applied_at', { ascending: false });
+
+            if (error) {
+                console.error('Error loading interns from Supabase:', error);
+                return;
+            }
+
+            const tbody = document.getElementById('internsBody');
+
+            if (!interns || interns.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 2rem; color: #666;">No internship applications yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = interns.map(i => {
+                let statusBadge = '<span class="tag" style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe;">Pending</span>';
+                const status = (i.status || 'pending').toLowerCase();
+                if (status === 'selected') statusBadge = '<span class="tag" style="background:#d1fae5; color:#047857; border:1px solid #a7f3d0;">Selected</span>';
+                if (status === 'rejected') statusBadge = '<span class="tag" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;">Rejected</span>';
+
+                const date = i.applied_at ? new Date(i.applied_at).toLocaleDateString() : 'N/A';
+                return `
+                <tr>
+                    <td style="font-weight: 600;">
+                        ${i.full_name || i.email.split('@')[0]}
+                    </td>
+                    <td>${i.email || 'N/A'}</td>
+                    <td>${date}</td>
+                    <td>${statusBadge}</td>
+                    <td style="display:flex; gap:0.5rem;">
+                        <button onclick="viewInternResume('${i.id}')" class="btn-action" style="background:var(--accent);">View Resume</button>
+                        ${(status === 'pending') ? `
+                            <button onclick="updateInternStatus('${i.id}', 'selected')" class="btn-action" style="background:#059669;">Select</button>
+                            <button onclick="updateInternStatus('${i.id}', 'rejected')" class="btn-action" style="background:#dc2626;">Reject</button>
+                        ` : ''}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function updateInternStatus(id, status) {
+            const { error } = await supabase
+                .from('internship_applicants')
+                .update({ status: status })
+                .eq('id', id);
+
+            if (error) {
+                alert('Error updating status: ' + error.message);
+                return;
+            }
+            loadInterns();
+        }
+
+
+        function switchTab(tab) {
+            const jobsTab = document.getElementById('tab-jobs');
+            const internsTab = document.getElementById('tab-interns');
+            const manageTab = document.getElementById('tab-manage');
+            const messagesTab = document.getElementById('tab-messages');
+
+            const sectionJobs = document.getElementById('section-jobs');
+            const sectionInterns = document.getElementById('section-interns');
+            const sectionManage = document.getElementById('section-manage');
+            const sectionMessages = document.getElementById('section-messages');
+
+            // Reset all
+            [sectionJobs, sectionInterns, sectionManage, sectionMessages].forEach(s => s.style.display = 'none');
+            [jobsTab, internsTab, manageTab, messagesTab].forEach(t => {
+                t.style.background = 'transparent';
+                t.style.color = 'var(--text-light)';
+                t.style.boxShadow = 'none';
+                t.style.fontWeight = '600';
+            });
+
+            // Set active
+            const activeSection = document.getElementById('section-' + tab);
+            const activeTab = document.getElementById('tab-' + tab);
+
+            if (activeSection) activeSection.style.display = 'block';
+            if (activeTab) {
+                activeTab.style.background = 'white';
+                activeTab.style.color = 'var(--primary)';
+                activeTab.style.boxShadow = '0 1px 2px rgba(0,0,0,0.05)';
+                activeTab.style.fontWeight = '700';
+            }
+
+            if (tab === 'manage') loadManageJobs();
+            if (tab === 'messages') loadMessages();
+        }
+
+        // --- Message Management Logic ---
+        async function loadMessages() {
+            const { data: messages, error } = await supabase
+                .from('messages')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Error loading messages from Supabase:', error);
+                return;
+            }
+
+            const tbody = document.getElementById('messagesBody');
+
+            if (!messages || messages.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem; color: #666;">No messages received yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = messages.map(m => {
+                const date = m.created_at ? new Date(m.created_at).toLocaleDateString() : 'N/A';
+                return `
+                <tr>
+                    <td>${date}</td>
+                    <td style="font-weight: 600;">${m.name}</td>
+                    <td>${m.email}</td>
+                    <td><span class="tag" style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; font-size: 0.75rem;">${m.service || 'Careers'}</span></td>
+                    <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        ${m.message}
+                    </td>
+                    <td style="display:flex; gap:0.5rem;">
+                        <button onclick="viewFullMessage('${m.id}')" class="btn-action" style="background:var(--accent);">Read</button>
+                        <button onclick="deleteMessage('${m.id}')" class="btn-action" style="background:#dc2626;">Delete</button>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        async function viewFullMessage(id) {
+            const { data: msg, error } = await supabase
+                .from('messages')
+                .select('*')
+                .eq('id', id)
+                .single();
+
+            if (error || !msg) return;
+
+            const modal = document.getElementById('resumeModal');
+            const content = document.getElementById('resumeModalContent');
+
+            content.innerHTML = `
+                <div style="border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                    <h1 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Message from ${msg.name}</h1>
+                    <p style="color: #666;">${msg.email} | Service: <strong>${msg.service || 'Careers'}</strong> | Sent on: ${msg.created_at ? new Date(msg.created_at).toLocaleString() : 'N/A'}</p>
+                </div>
+                <div style="padding: 1.5rem; background: #f8fafc; border-radius: 0.5rem; border: 1px solid #e2e8f0; line-height: 1.6;">
+                    ${msg.message.replace(/\n/g, '<br>')}
+                </div>
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button onclick="window.location.href='mailto:${msg.email}?subject=Regarding your message to Byt4ge'" class="btn-action" style="cursor: pointer; display: inline-block;">Reply via Email</button>
+                </div>
+            `;
+            modal.style.display = 'flex';
+        }
+
+        async function deleteMessage(id) {
+            if (!confirm('Delete this message?')) return;
+            const { error } = await supabase
+                .from('messages')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                alert('Error deleting message: ' + error.message);
+                return;
+            }
+            loadMessages();
+        }
+
+        // --- Job Management Logic ---
+        async function loadManageJobs() {
+            const { data: jobs, error } = await supabase
+                .from('jobs')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Error loading jobs from Supabase:', error);
+                return;
+            }
+
+            const tbody = document.getElementById('manageJobsBody');
+            tbody.innerHTML = jobs.map(j => `
+                <tr>
+                    <td style="font-weight:600;">${j.title}</td>
+                    <td><span class="tag">${j.category}</span></td>
+                    <td>${j.location}</td>
+                    <td style="display:flex; gap:0.5rem;">
+                        <button onclick="editJob('${j.id}')" class="btn-action" style="background:var(--accent);">Edit</button>
+                        <button onclick="deleteJob('${j.id}')" class="btn-action" style="background:#dc2626;">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openJobModal(job = null) {
+            const modal = document.getElementById('jobModal');
+            const form = document.getElementById('jobForm');
+            const title = document.getElementById('modalTitle');
+
+            form.reset();
+            document.getElementById('jobId').value = job ? job.id : '';
+
+            if (job) {
+                title.textContent = 'Edit Job';
+                document.getElementById('jobTitle').value = job.title;
+                document.getElementById('jobCategory').value = job.category;
+                document.getElementById('jobLocation').value = job.location;
+                document.getElementById('jobDescription').value = job.description;
+            } else {
+                title.textContent = 'Add New Job';
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeJobModal() {
+            document.getElementById('jobModal').style.display = 'none';
+        }
+
+        async function saveJob(event) {
+            event.preventDefault();
+            const id = document.getElementById('jobId').value;
+            const title = document.getElementById('jobTitle').value;
+            const category = document.getElementById('jobCategory').value;
+            const location = document.getElementById('jobLocation').value;
+            const description = document.getElementById('jobDescription').value;
+
+            let error;
+            if (id) {
+                const { error: err } = await supabase
+                    .from('jobs')
+                    .update({ title, category, location, description })
+                    .eq('id', id);
+                error = err;
+            } else {
+                const { error: err } = await supabase
+                    .from('jobs')
+                    .insert([{ title, category, location, description }]);
+                error = err;
+            }
+
+            if (error) {
+                alert('Error saving job: ' + error.message);
+                return;
+            }
+
+            closeJobModal();
+            loadManageJobs();
+        }
+
+        async function editJob(id) {
+            const { data: job, error } = await supabase
+                .from('jobs')
+                .select('*')
+                .eq('id', id)
+                .single();
+
+            if (error || !job) {
+                alert('Error loading job details');
+                return;
+            }
+            openJobModal(job);
+        }
+
+        async function deleteJob(id) {
+            if (!confirm('Are you sure you want to delete this job?')) return;
+            const { error } = await supabase
+                .from('jobs')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                alert('Error deleting job: ' + error.message);
+                return;
+            }
+            loadManageJobs();
+        }
+
+        // Initialize
+        checkAuth();
+    </script>
+</body>
+
+</html>

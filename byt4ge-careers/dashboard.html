@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Dashboard - Byt4ge</title>
+    <link rel="icon" type="image/x-icon" href="assets/logo.png">
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-light: #6b7280;
+            --border: #e2e8f0;
+            --radius-lg: 1.5rem;
+            --radius-md: 0.75rem;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .dashboard-header {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .user-info h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .btn-home {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .btn-home:hover {
+            color: var(--primary);
+        }
+
+        .logout-btn {
+            background: #fff1f2;
+            color: #e11d48;
+            border: 1px solid #fda4af;
+            padding: 0.5rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #e11d48;
+            color: white;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 800;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+        }
+
+        .candidate-details label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            margin-bottom: 0.25rem;
+            font-weight: 700;
+        }
+
+        .candidate-details h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .resume-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .job-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .job-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-badge {
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-section {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <img src="assets/logo.png" alt="Byt4ge Logo" style="height: 32px; width: auto;">
+                <h1>Candidate Dashboard</h1>
+            </div>
+            <div class="header-actions">
+                <a href="careers.html" class="btn-home">Back to Site</a>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="card">
+            <!-- Profile Header -->
+            <div class="profile-section">
+                <div class="profile-avatar" id="avatarInitial">U</div>
+                <div class="candidate-details">
+                    <label>Welcome back,</label>
+                    <div style="display: flex; align-items: baseline; gap: 1rem;">
+                        <h2 id="userName">Candidate</h2>
+                        <button
+                            onclick="localStorage.removeItem('intendedJobId'); localStorage.removeItem('intendedJobTitle'); location.href='resume-builder.html'"
+                            style="background: none; border: 1px solid var(--primary); color: var(--primary); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">Edit
+                            Profile</button>
+                    </div>
+                    <p id="userEmail" style="color: var(--text-light); font-weight: 500;">email@example.com</p>
+                </div>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-grid">
+                <!-- Left: Resume -->
+                <div class="resume-section">
+                    <h3 class="section-title"><span>📄</span> My Resume</h3>
+                    <div class="resume-card">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📑</div>
+                        <p style="font-weight: 600; margin-bottom: 0.5rem; color: var(--text-main);">AI-Built Resume</p>
+                        <p style="font-size: 0.875rem; color: var(--text-light); margin-bottom: 1.5rem;">Your
+                            professional profile is ready for recruiters.</p>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="viewResume()">View My
+                            Resume</button>
+                    </div>
+                </div>
+
+                <!-- Right: Applied Jobs -->
+                <div class="jobs-section">
+                    <h3 class="section-title"><span>💼</span> Applied Jobs</h3>
+                    <div id="appliedJobsList">
+                        <!-- Populated by JS -->
+                        <div class="resume-card" id="noJobs"
+                            style="background: transparent; border-style: dashed; padding: 3rem;">
+                            <p style="color: var(--text-light); font-style: italic;">No applications yet.</p>
+                            <a href="all-jobs.html" class="btn-home"
+                                style="display: block; margin-top: 1rem; color: var(--primary);">Browse Openings →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Note -->
+            <div style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center;">
+                <p style="color: var(--text-light); font-size: 0.875rem;">
+                    Want to explore more? View our <a href="all-jobs.html"
+                        style="color: var(--primary); font-weight: 700; text-decoration: none;">All Openings</a> page.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resume Modal -->
+    <div id="resumeModal" class="modal">
+        <div class="modal-content">
+            <button type="button" class="close-modal"
+                onclick="document.getElementById('resumeModal').style.display='none'">&times;</button>
+            <div id="resumeContent">
+                <!-- Injected Resume HTML -->
+            </div>
+            <div
+                style="margin-top: 3rem; text-align: center; display: flex; gap: 1.5rem; justify-content: center; align-items: center; border-top: 1px solid #eee; padding-top: 2rem;">
+                <button type="button" class="btn btn-secondary" onclick="downloadResumePDF()"
+                    style="background: #4f46e5; color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 99px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
+                    📥 Download PDF
+                </button>
+                <button type="button" class="btn btn-primary"
+                    onclick="document.getElementById('resumeModal').style.display='none'"
+                    style="background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; padding: 0.8rem 1.5rem; border-radius: 99px; font-weight: 600; cursor: pointer;">
+                    Close Preview
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Generation Library Removed from here -->
+
+    <!-- Supabase Integration -->
+    <script>
+        window.onload = async function () {
+            const { data: { session }, error } = await supabase.auth.getSession();
+
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = session.user;
+
+            // Fetch profile for name
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('full_name, email')
+                .eq('id', user.id)
+                .single();
+
+            const displayName = (profile && profile.full_name) ? profile.full_name : (user.email.split('@')[0]);
+            const displayEmail = user.email;
+
+            document.getElementById('userName').textContent = displayName;
+            document.getElementById('userEmail').textContent = displayEmail;
+            document.getElementById('avatarInitial').textContent = displayName.charAt(0).toUpperCase();
+
+            loadAppliedJobs(user.id);
+        };
+
+        async function loadAppliedJobs(userId) {
+            // Fetch professional job applications
+            const { data: userApps, error: appsError } = await supabase
+                .from('candidates')
+                .select('*')
+                .eq('user_id', userId)
+                .order('applied_at', { ascending: false });
+
+            // Fetch internship applications
+            const { data: userInternApps, error: internError } = await supabase
+                .from('internship_applicants')
+                .select('*')
+                .eq('user_id', userId)
+                .order('applied_at', { ascending: false });
+
+            if (appsError || internError) {
+                console.error('Error loading applications:', appsError || internError);
+                return;
+            }
+
+            const listContainer = document.getElementById('appliedJobsList');
+            const allApplications = [
+                ...(userApps || []).filter(a => a.status !== 'profile' && a.job_id !== null).map(a => ({ ...a, type: 'Professional' })),
+                ...(userInternApps || []).map(a => ({ ...a, type: 'Internship', job_title: a.domain + ' Internship' }))
+            ].sort((a, b) => new Date(b.applied_at) - new Date(a.applied_at));
+
+            if (allApplications.length > 0) {
+                listContainer.innerHTML = allApplications.map(app => {
+                    let statusColor = 'color: #1e40af; background: #eff6ff;'; // pending
+                    const status = (app.status || 'pending').toLowerCase();
+                    if (status === 'selected') statusColor = 'color: #047857; background: #d1fae5;';
+                    if (status === 'rejected') statusColor = 'color: #b91c1c; background: #fee2e2;';
+
+                    return `
+                    <div class="job-item">
+                        <div>
+                            <div style="font-weight: 700; font-size: 1.125rem;">${app.job_title || 'Job Opening'}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.25rem;">
+                                <span style="font-weight: 600; color: var(--primary);">${app.type}</span> • Applied: ${app.applied_at ? new Date(app.applied_at).toLocaleDateString() : 'Recently'}
+                            </div>
+                        </div>
+                        <span class="status-badge" style="${statusColor}">${status.toUpperCase()}</span>
+                    </div>`;
+                }).join('');
+            } else {
+                listContainer.innerHTML = `
+                    <div class="resume-card" id="noJobs" style="background: transparent; border-style: dashed; padding: 3rem;">
+                        <p style="color: var(--text-light); font-style: italic;">No applications yet.</p>
+                        <a href="all-jobs.html" class="btn-home" style="display: block; margin-top: 1rem; color: var(--primary);">Browse Openings →</a>
+                    </div>`;
+            }
+        }
+
+        async function viewResume() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) return;
+
+            // Fetch candidate bio/profile
+            const { data: profile, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', session.user.id)
+                .single();
+
+            // Also check if they've submitted skills/experience in candidates table (usually first application)
+            const { data: applications } = await supabase
+                .from('candidates')
+                .select('skills, experience, summary')
+                .eq('user_id', session.user.id)
+                .order('applied_at', { ascending: false })
+                .limit(1);
+
+            const latestApp = applications && applications.length > 0 ? applications[0] : {};
+
+            if (profile) {
+                const modal = document.getElementById('resumeModal');
+                const content = document.getElementById('resumeContent');
+
+                content.innerHTML = `
+                    <div id="pdfContent" style="padding: 20px; position: relative;">
+                        <div class="pdf-watermark" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); opacity: 0.08; pointer-events: none; z-index: 0; display: none; font-size: 12rem; font-weight: 900; color: var(--primary); white-space: nowrap; font-family: 'Space Grotesk', sans-serif;">
+                            BYT4GE
+                        </div>
+
+                        <div style="border-bottom: 2px solid var(--primary); padding-bottom: 1.5rem; margin-bottom: 2rem; text-align: center; position: relative; z-index: 1;">
+                            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">${profile.full_name}</h1>
+                            <p style="font-size: 1.1rem; color: #666;">${profile.email}</p>
+                        </div>
+                        
+                        <div style="margin-bottom: 2rem; position: relative; z-index: 1;">
+                            <h3 style="color: var(--primary); text-transform: uppercase; letter-spacing: 0.1em; font-size: 1rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem; margin-bottom: 1rem;">Experience & Education</h3>
+                            <p style="font-size: 1.1rem; line-height: 1.6; white-space: pre-line;">${latestApp.experience || 'Professional profile details saved.'}</p>
+                        </div>
+
+                        <div style="margin-bottom: 2rem; position: relative; z-index: 1;">
+                            <h3 style="color: var(--primary); text-transform: uppercase; letter-spacing: 0.1em; font-size: 1rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem; margin-bottom: 1rem;">Skills</h3>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                                ${(latestApp.skills || []).map(s => `<span style="background: #f1f5f9; color: #475569; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600;">${s}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        ${latestApp.summary ? `
+                        <div style="margin-bottom: 2rem; position: relative; z-index: 1;">
+                            <h3 style="color: var(--primary); text-transform: uppercase; letter-spacing: 0.1em; font-size: 1rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem; margin-bottom: 1rem;">Professional Detail</h3>
+                            <p style="font-size: 1.1rem; line-height: 1.6; white-space: pre-line;">${latestApp.summary}</p>
+                        </div>` : ''}
+                    </div>
+                `;
+
+                modal.style.display = 'flex';
+            } else {
+                alert("Profile not found. Please complete your professional profile first.");
+            }
+        }
+
+        async function downloadResumePDF() {
+            const element = document.getElementById('pdfContent');
+            const watermark = element.querySelector('.pdf-watermark');
+            const userName = document.getElementById('userName').textContent;
+
+            // Show watermark temporarily for capture
+            watermark.style.display = 'block';
+
+            const opt = {
+                margin: 10,
+                filename: `${userName.replace(/\s+/g, '_')}_Resume.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    letterRendering: true,
+                    allowTaint: true
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            try {
+                // Generate PDF
+                const worker = html2pdf().set(opt).from(element);
+                await worker.save();
+            } catch (error) {
+                console.error('PDF Generation Error:', error);
+                alert('Error generating PDF. This might be due to browser security settings on local files. Try running on a local server or different browser. Details: ' + error.message);
+            } finally {
+                // Hide watermark again
+                watermark.style.display = 'none';
+            }
+        }
+
+        function closeResumeModal() {
+            document.getElementById('resumeModal').style.display = 'none';
+        }
+
+        async function logout() {
+            await supabase.auth.signOut();
+            window.location.href = 'careers.html';
+        }
+    </script>
+</body>
+
+</html>
